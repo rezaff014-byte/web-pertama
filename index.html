@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Tap Target</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #111827;
+      color: white;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .panel {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card {
+      flex: 1;
+      background: #1f2937;
+      padding: 12px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      font-size: 18px;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      background: #22c55e;
+      color: white;
+      margin-bottom: 12px;
+    }
+
+    #gameArea {
+      position: relative;
+      width: 100%;
+      height: 60vh;
+      min-height: 350px;
+      max-height: 500px;
+      background: linear-gradient(180deg, #0ea5e9, #2563eb);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 3px solid rgba(255,255,255,0.2);
+    }
+
+    #target {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #f43f5e;
+      border: 4px solid white;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+      display: none;
+      touch-action: manipulation;
+    }
+
+    #message {
+      text-align: center;
+      margin-top: 12px;
+      color: #d1d5db;
+    }
+
+    .small {
+      text-align: center;
+      font-size: 13px;
+      color: #9ca3af;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Game Tap Target</h1>
+
+    <div class="panel">
+      <div class="card">Skor<br><strong id="score">0</strong></div>
+      <div class="card">Waktu<br><strong id="time">30</strong></div>
+      <div class="card">Rekor<br><strong id="best">0</strong></div>
+    </div>
+
+    <button id="startBtn">Mulai Game</button>
+
+    <div id="gameArea">
+      <div id="target"></div>
+    </div>
+
+    <div id="message">Tekan "Mulai Game", lalu sentuh lingkaran merah sebanyak mungkin.</div>
+    <div class="small">Game ini dibuat dengan HTML, CSS, dan JavaScript.</div>
+  </div>
+
+  <script>
+    const target = document.getElementById("target");
+    const gameArea = document.getElementById("gameArea");
+    const scoreEl = document.getElementById("score");
+    const timeEl = document.getElementById("time");
+    const bestEl = document.getElementById("best");
+    const messageEl = document.getElementById("message");
+    const startBtn = document.getElementById("startBtn");
+
+    let score = 0;
+    let timeLeft = 30;
+    let timer = null;
+    let playing = false;
+
+    let best = localStorage.getItem("bestTapScore") || 0;
+    bestEl.textContent = best;
+
+    function moveTarget() {
+      const areaWidth = gameArea.clientWidth;
+      const areaHeight = gameArea.clientHeight;
+      const targetSize = 72;
+
+      const maxX = areaWidth - targetSize;
+      const maxY = areaHeight - targetSize;
+
+      const x = Math.random() * maxX;
+      const y = Math.random() * maxY;
+
+      target.style.left = x + "px";
+      target.style.top = y + "px";
+    }
+
+    function startGame() {
+      score = 0;
+      timeLeft = 30;
+      playing = true;
+
+      scoreEl.textContent = score;
+      timeEl.textContent = timeLeft;
+      messageEl.textContent = "Cepat sentuh lingkaran merah!";
+      target.style.display = "block";
+      moveTarget();
+
+      clearInterval(timer);
+      timer = setInterval(() => {
+        timeLeft--;
+        timeEl.textContent = timeLeft;
+
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      playing = false;
+      clearInterval(timer);
+      target.style.display = "none";
+
+      if (score > best) {
+        best = score;
+        localStorage.setItem("bestTapScore", best);
+        bestEl.textContent = best;
+        messageEl.textContent = "Waktu habis! Skor kamu: " + score + ". Rekor baru!";
+      } else {
+        messageEl.textContent = "Waktu habis! Skor 
